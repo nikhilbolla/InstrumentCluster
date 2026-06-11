@@ -17,9 +17,11 @@ add_executable(cluster_tests
     test_frame_decoder.cpp
     test_main.cpp
     test_udp_receiver.cpp
+    test_vehicle_data.cpp
 )
 
 target_link_libraries(cluster_tests PRIVATE
+    cluster_backend
     cluster_comm
     cluster_warnings
     GTest::gtest
