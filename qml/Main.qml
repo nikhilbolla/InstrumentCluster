@@ -62,7 +62,10 @@ Window {
         }
     }
 
-    Row { // telltale strip — every lamp binds to post-state-machine facts
+    // Telltale strip — every lamp binds to post-state-machine facts.
+    // Qt.resolvedUrl is required: Qt 6 resolves relative URLs where they
+    // are *used* (Telltale's Image, in components/), not where assigned.
+    Row {
         id: telltales
         readonly property real cell: root.height * 0.09
         anchors.horizontalCenter: parent.horizontalCenter
@@ -70,13 +73,13 @@ Window {
         anchors.topMargin: root.height * 0.07
         spacing: root.width * 0.014
 
-        Telltale { width: telltales.cell; height: width; icon: "assets/icons/turn.svg"; active: VehicleData.warnings.leftIndicatorLit }
-        Telltale { width: telltales.cell; height: width; icon: "assets/icons/high_beam.svg"; active: VehicleData.warnings.highBeamOn }
-        Telltale { width: telltales.cell; height: width; icon: "assets/icons/seatbelt.svg"; active: VehicleData.warnings.seatbelt }
-        Telltale { width: telltales.cell; height: width; icon: "assets/icons/check_engine.svg"; active: VehicleData.warnings.checkEngine }
-        Telltale { width: telltales.cell; height: width; icon: "assets/icons/battery.svg"; active: VehicleData.warnings.battery }
-        Telltale { width: telltales.cell; height: width; icon: "assets/icons/low_fuel.svg"; active: VehicleData.warnings.lowFuel }
-        Telltale { width: telltales.cell; height: width; icon: "assets/icons/turn.svg"; mirrored: true; active: VehicleData.warnings.rightIndicatorLit }
+        Telltale { width: telltales.cell; height: width; icon: Qt.resolvedUrl("assets/icons/turn.svg"); active: VehicleData.warnings.leftIndicatorLit }
+        Telltale { width: telltales.cell; height: width; icon: Qt.resolvedUrl("assets/icons/high_beam.svg"); active: VehicleData.warnings.highBeamOn }
+        Telltale { width: telltales.cell; height: width; icon: Qt.resolvedUrl("assets/icons/seatbelt.svg"); active: VehicleData.warnings.seatbelt }
+        Telltale { width: telltales.cell; height: width; icon: Qt.resolvedUrl("assets/icons/check_engine.svg"); active: VehicleData.warnings.checkEngine }
+        Telltale { width: telltales.cell; height: width; icon: Qt.resolvedUrl("assets/icons/battery.svg"); active: VehicleData.warnings.battery }
+        Telltale { width: telltales.cell; height: width; icon: Qt.resolvedUrl("assets/icons/low_fuel.svg"); active: VehicleData.warnings.lowFuel }
+        Telltale { width: telltales.cell; height: width; icon: Qt.resolvedUrl("assets/icons/turn.svg"); mirrored: true; active: VehicleData.warnings.rightIndicatorLit }
     }
 
     Column { // center stack
