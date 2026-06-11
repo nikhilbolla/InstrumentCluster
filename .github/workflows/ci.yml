@@ -1,0 +1,38 @@
+# Build + test on the same platform the project targets. ubuntu-latest
+# (24.04) ships Qt 6.4 via apt, which is exactly the project's minimum, so
+# CI needs no third-party Qt installer action. The test suite is headless
+# by design (QCoreApplication only), so no virtual display is required.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt 6 and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build qt6-base-dev qt6-declarative-dev libgl1-mesa-dev
+
+      - name: Configure
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Check simulator syntax
+        run: python3 -m py_compile sim/cluster_sim.py
