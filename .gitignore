@@ -1,0 +1,17 @@
+# Build trees
+build*/
+cmake-build-*/
+
+# Tooling caches
+.cache/
+compile_commands.json
+
+# IDE / editor state
+.vscode/
+.idea/
+*.user
+*.autosave
+
+# Python
+__pycache__/
+*.pyc
