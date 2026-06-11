@@ -65,6 +65,19 @@ cmake --build build
 ctest --test-dir build --output-on-failure   # 34 tests
 ```
 
+The code is fully portable; on **Windows** (Qt online installer, MinGW kit)
+the same steps work with the kit spelled out — verified on Qt 6.11 / GCC 13:
+
+```powershell
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release `
+    -DCMAKE_PREFIX_PATH=C:/Qt/<version>/mingw_64 `
+    -DCMAKE_C_COMPILER=C:/Qt/Tools/mingw1310_64/bin/gcc.exe `
+    -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe
+```
+
+(The SocketCAN mirror below is the one Linux-only feature; everything else,
+simulator included, runs on both.)
+
 ### Run
 
 ```bash
