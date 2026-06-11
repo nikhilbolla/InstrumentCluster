@@ -8,6 +8,9 @@ UDP protocol. Built to mirror how a production HMI ↔ ECU pipeline is layered.
 as separate commits; the full README (architecture, screenshots, build guide)
 comes last.
 
+The wire protocol — message catalog, framing, validation rules — is specified
+in [docs/protocol.md](docs/protocol.md).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
