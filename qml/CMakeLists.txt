@@ -14,7 +14,18 @@ qt_add_qml_module(cluster_ui
     QML_FILES
         Main.qml
         components/Gauge.qml
+        components/GearIndicator.qml
+        components/LevelBar.qml
+        components/SignalLostOverlay.qml
+        components/Telltale.qml
         theme/Theme.qml
+    RESOURCES
+        assets/icons/battery.svg
+        assets/icons/check_engine.svg
+        assets/icons/high_beam.svg
+        assets/icons/low_fuel.svg
+        assets/icons/seatbelt.svg
+        assets/icons/turn.svg
 )
 
 target_link_libraries(cluster_ui PRIVATE Qt6::Quick)
