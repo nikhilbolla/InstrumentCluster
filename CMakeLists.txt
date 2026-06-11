@@ -9,6 +9,9 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Network)
+qt_standard_project_setup()
+
 # Strict warnings are opt-in per target so they never leak into third-party
 # code pulled in via FetchContent.
 add_library(cluster_warnings INTERFACE)
@@ -19,3 +22,5 @@ else()
 endif()
 
 include(CTest)
+
+add_subdirectory(src)
