@@ -36,17 +36,14 @@ VehicleData::DriveMode toHmiDriveMode(comm::DriveMode mode) {
 
 } // namespace
 
-VehicleData::VehicleData(QObject* parent) : QObject(parent) {}
+VehicleData::VehicleData(QObject* parent)
+    : QObject(parent), m_warnings(new WarningManager(this)) {}
 
 void VehicleData::applyMessage(const comm::Message& message, qint64 nowMs) {
     std::visit(Overloaded{
                    [this](const comm::PtStatus& pt) { applyPt(pt); },
                    [this](const comm::BodyStatus& body) { applyBody(body); },
-                   [](const comm::IndStatus&) {
-                       // Lamp and indicator content feeds the warning state
-                       // machine, which lands with the telltale stage; the
-                       // frame still refreshes the link below.
-                   },
+                   [this, nowMs](const comm::IndStatus& ind) { m_warnings->update(ind, nowMs); },
                },
                message);
 
@@ -112,10 +109,12 @@ void VehicleData::setSignalLost(bool lost) {
         return;
     if (lost) {
         // Safe state on loss (protocol §5): motion data must not freeze at
-        // its last live value, so the needles fall to rest. Slow-moving
-        // body values stay; the UI communicates degradation as a whole.
+        // its last live value, so the needles fall to rest, and no stale
+        // lamp may keep looking alive. Slow-moving body values stay; the
+        // UI communicates degradation as a whole.
         setSpeedKph(0.0);
         setRpm(0.0);
+        m_warnings->clearAll();
     }
     m_signalLost = lost;
     emit signalLostChanged();

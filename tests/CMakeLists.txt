@@ -18,6 +18,7 @@ add_executable(cluster_tests
     test_main.cpp
     test_udp_receiver.cpp
     test_vehicle_data.cpp
+    test_warning_manager.cpp
 )
 
 target_link_libraries(cluster_tests PRIVATE

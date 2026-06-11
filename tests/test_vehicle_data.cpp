@@ -102,6 +102,29 @@ TEST(VehicleData, RecoversWithFreshDataAfterLoss) {
     EXPECT_DOUBLE_EQ(vd.speedKph(), 60.0);
 }
 
+TEST(VehicleData, IndStatusFeedsWarningLayer) {
+    VehicleData vd;
+    comm::IndStatus ind;
+    ind.highBeam = true;
+    vd.applyMessage(ind, 0);
+
+    EXPECT_TRUE(vd.warnings()->highBeamOn());
+}
+
+TEST(VehicleData, SignalLossClearsActiveLamps) {
+    VehicleData vd;
+    comm::IndStatus ind;
+    ind.seatbelt = true;
+    vd.applyMessage(ind, 0);
+    vd.warnings()->evaluate(cluster::backend::WarningManager::kDebounceMs);
+    ASSERT_TRUE(vd.warnings()->seatbelt());
+
+    vd.evaluateLink(VehicleData::kLinkTimeoutMs); // -> lost
+    ASSERT_TRUE(vd.signalLost());
+    EXPECT_FALSE(vd.warnings()->seatbelt()); // no stale lamp looks alive
+    EXPECT_EQ(vd.warnings()->primary(), cluster::backend::WarningManager::Warning::None);
+}
+
 TEST(VehicleData, AnyCatalogMessageRefreshesTheLink) {
     VehicleData vd;
     // Indicator content is consumed by the warning layer (later stage), but

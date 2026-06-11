@@ -114,10 +114,12 @@ resolution, comfortably finer than any gauge can show.
   first valid frame. On loss the needles return to rest, numeric readouts
   show `—`, lamps clear and a `NO SIGNAL` overlay appears: presenting stale
   data as live is worse than admitting degradation.
-- **Indicator flash cadence:** generated cluster-side at **1.5 Hz**
-  (333 ms half-period; UNECE R48 allows 90 ± 30 flashes/min), lamp ON
-  immediately at the activation edge. The bus carries only the commanded
-  state, like a body controller that delegates flashing to the displays.
+- **Indicator flash cadence:** generated cluster-side at **≈1.4 Hz**
+  (350 ms half-period, 86 flashes/min — inside UNECE R48's 90 ± 30/min),
+  lamp ON immediately at the activation edge. The bus carries only the
+  commanded state, like a body controller that delegates flashing to the
+  displays. 350 ms is chosen as a multiple of the receiver's 50 ms
+  evaluation tick so the cadence is jitter-free.
 
 ## 6. DBC notation
 

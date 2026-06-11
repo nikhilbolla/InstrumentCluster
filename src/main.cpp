@@ -1,4 +1,5 @@
 #include "backend/VehicleData.h"
+#include "backend/WarningManager.h"
 #include "comm/UdpReceiver.h"
 
 #include <QCommandLineParser>
@@ -16,9 +17,11 @@ using cluster::comm::UdpReceiver;
 
 namespace {
 constexpr quint16 kDefaultPort = 18888;
-// Coarse on purpose: loss *detection* granularity is 100 ms, but the decision
-// itself compares monotonic timestamps, so precision lives in VehicleData.
-constexpr int kLinkCheckPeriodMs = 100;
+// One heartbeat drives every time-based evaluation (watchdog, debounce,
+// blink). The decisions compare injected timestamps, so this only sets the
+// granularity; Precise type so the 350 ms flash cadence (7 ticks) does not
+// wander with the coarse-timer 5% slack.
+constexpr int kTickPeriodMs = 50;
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -55,11 +58,15 @@ int main(int argc, char* argv[]) {
                          vehicleData.applyMessage(message, clock.elapsed());
                      });
 
-    QTimer linkTimer;
-    linkTimer.setInterval(kLinkCheckPeriodMs);
-    QObject::connect(&linkTimer, &QTimer::timeout, &vehicleData,
-                     [&vehicleData, &clock] { vehicleData.evaluateLink(clock.elapsed()); });
-    linkTimer.start();
+    QTimer tickTimer;
+    tickTimer.setInterval(kTickPeriodMs);
+    tickTimer.setTimerType(Qt::PreciseTimer);
+    QObject::connect(&tickTimer, &QTimer::timeout, &vehicleData, [&vehicleData, &clock] {
+        const qint64 now = clock.elapsed();
+        vehicleData.evaluateLink(now);
+        vehicleData.warnings()->evaluate(now);
+    });
+    tickTimer.start();
 
     if (!receiver.bind(port)) {
         qCritical("Cannot bind UDP port %u — is another cluster instance running?",
@@ -73,6 +80,11 @@ int main(int argc, char* argv[]) {
     // typed, importable and visible to tooling instead of a stringly-typed
     // global. The app owns the object; QML only observes it.
     qmlRegisterSingletonInstance("Cluster.Backend", 1, 0, "VehicleData", &vehicleData);
+    // Uncreatable: QML needs the type only for its enums (WarningManager.X)
+    // and typed property access; the one instance hangs off VehicleData.
+    qmlRegisterUncreatableType<cluster::backend::WarningManager>(
+        "Cluster.Backend", 1, 0, "WarningManager",
+        QStringLiteral("Owned by VehicleData; access it via VehicleData.warnings"));
 
     QQmlApplicationEngine engine;
     engine.addImportPath(QStringLiteral("qrc:/qt/qml")); // default from 6.5; 6.4 needs it

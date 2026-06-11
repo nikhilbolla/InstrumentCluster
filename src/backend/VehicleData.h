@@ -1,5 +1,6 @@
 #pragma once
 
+#include "backend/WarningManager.h"
 #include "comm/FrameDecoder.h"
 
 #include <QObject>
@@ -24,6 +25,7 @@ class VehicleData : public QObject {
     Q_PROPERTY(double fuelPercent READ fuelPercent NOTIFY fuelPercentChanged)
     Q_PROPERTY(double coolantTempC READ coolantTempC NOTIFY coolantTempCChanged)
     Q_PROPERTY(bool signalLost READ signalLost NOTIFY signalLostChanged)
+    Q_PROPERTY(WarningManager* warnings READ warnings CONSTANT)
 
 public:
     // HMI vocabulary, deliberately separate from the wire enums in comm:
@@ -46,6 +48,7 @@ public:
     double fuelPercent() const { return m_fuelPercent; }
     double coolantTempC() const { return m_coolantTempC; }
     bool signalLost() const { return m_signalLost; }
+    WarningManager* warnings() const { return m_warnings; }
 
     // Applies one validated message and refreshes the link watchdog —
     // any catalog frame proves the bus is alive.
@@ -78,6 +81,7 @@ private:
     DriveMode m_driveMode = DriveMode::Normal;
     double m_fuelPercent = 0.0;
     double m_coolantTempC = -40.0; // catalog minimum = "cold / no data yet"
+    WarningManager* m_warnings; // owned via QObject parenting
     qint64 m_lastFrameMs = 0;
     bool m_signalLost = true; // boot degraded until the bus proves alive
 };
