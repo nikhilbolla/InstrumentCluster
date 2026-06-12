@@ -13,13 +13,12 @@ data feed dies.
 
 ## Screenshots
 
-> _Pending — capture day mode, night mode and the signal-lost state into
-> `docs/screenshots/` and replace this block:_
-<!--
-![Day mode](docs/screenshots/day.png)
+Night and day themes (toggle with `T`), and the degraded state after the
+data feed stops:
+
 ![Night mode](docs/screenshots/night.png)
+![Day mode](docs/screenshots/day.png)
 ![Signal lost](docs/screenshots/no-signal.png)
--->
 
 ## Architecture
 
