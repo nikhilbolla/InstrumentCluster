@@ -1,7 +1,6 @@
 # Instrument Cluster Simulator
 
-<!-- After pushing, replace OWNER below to activate the badge: -->
-<!-- [![CI](https://github.com/OWNER/InstrumentCluster/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/InstrumentCluster/actions/workflows/ci.yml) -->
+[![CI](https://github.com/nikhilbolla/InstrumentCluster/actions/workflows/ci.yml/badge.svg)](https://github.com/nikhilbolla/InstrumentCluster/actions/workflows/ci.yml)
 
 A digital car instrument cluster for desktop Linux: **Qt 6 / QML** front end,
 **C++17** backend, fed by a **Python vehicle simulator** over a CAN-style UDP
